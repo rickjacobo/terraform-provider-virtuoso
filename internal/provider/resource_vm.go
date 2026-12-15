@@ -173,10 +173,12 @@ func (r *VMResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *r
 				Default:     booldefault.StaticBool(false),
 			},
 			"autostart": schema.BoolAttribute{
-				Description: "Automatically start VM on host boot.",
+				Description: "Start the VM when its server boots. A new VM starts with this off. When left out, the setting on the server is kept, so a VM set to start at boot elsewhere (the web UI, the CLI or another Terraform module) is not switched off by a later apply.",
 				Optional:    true,
 				Computed:    true,
-				Default:     booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"protected": schema.BoolAttribute{
 				Description: "Delete protection. When enabled, the VM cannot be deleted until protection is disabled. Terraform auto-unprotects before destroy.",
